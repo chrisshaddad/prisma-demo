@@ -25,6 +25,7 @@ model Book {
   title    String
   authorId String
   publisherId String
+  genres Genre[]
   author   Author @relation(fields: [authorId], references: [id])
   publisher   Publisher @relation(fields: [publisherId], references: [id])
 }
@@ -38,5 +39,10 @@ model Publisher  {
   email     String?
   phone     String?
   foundedAt DateTime?
+  books Book[]
+}
+model Genre {
+  id    String @id @default(uuid())
+  name  String
   books Book[]
 }

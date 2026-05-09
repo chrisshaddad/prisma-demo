@@ -15,6 +15,12 @@ async function main() {
     },
   });
 
+  const genres = await Promise.all(
+    ["Fiction", "Mystery", "Science Fiction"].map((name) =>
+      prisma.genre.create({ data: { name } })
+    )
+  );
+
   const author = await prisma.author.create({
     data: {
       name: faker.person.fullName(),
@@ -23,6 +29,9 @@ async function main() {
         create: {
           title: faker.book.title(),
           publisherId: publisher.id,
+          genres: {
+            connect: genres.map((g) => ({ id: g.id })),
+          },
         },
       },
     },
