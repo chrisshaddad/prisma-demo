@@ -24,5 +24,19 @@ model Book {
   id       String @id @default(uuid())
   title    String
   authorId String
+  publisherId String
   author   Author @relation(fields: [authorId], references: [id])
+  publisher   Publisher @relation(fields: [publisherId], references: [id])
+}
+
+model Publisher  {
+  id        String @id @default(uuid())
+  name      String
+  country   String?
+  city      String?
+  website   String?
+  email     String?
+  phone     String?
+  foundedAt DateTime?
+  books Book[]
 }
