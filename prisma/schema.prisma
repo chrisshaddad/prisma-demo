@@ -14,24 +14,28 @@ datasource db {
 }
 
 model Author {
-  id    String @id @default(uuid())
-  email String @unique
-  name  String
-  books Book[]
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
 }
 
 model Book {
-  id       String @id @default(uuid())
-  title    String
-  authorId String
+  id          String    @id @default(uuid())
+  title       String
+  authorId    String
   publisherId String
-  genres Genre[]
-  author   Author @relation(fields: [authorId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  genres      Genre[]
+  author      Author    @relation(fields: [authorId], references: [id])
   publisher   Publisher @relation(fields: [publisherId], references: [id])
 }
 
-model Publisher  {
-  id        String @id @default(uuid())
+model Publisher {
+  id        String    @id @default(uuid())
   name      String
   country   String?
   city      String?
@@ -39,10 +43,15 @@ model Publisher  {
   email     String?
   phone     String?
   foundedAt DateTime?
-  books Book[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  books     Book[]
 }
+
 model Genre {
-  id    String @id @default(uuid())
-  name  String
-  books Book[]
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
 }
