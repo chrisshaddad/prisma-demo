@@ -40,8 +40,36 @@ async function main() {
     },
   });
 
+  const book = author.books[0];
+
+  const users = await Promise.all(
+    Array.from({ length: 3 }).map(() =>
+      prisma.user.create({
+        data: {
+          name: faker.person.fullName(),
+          email: faker.internet.email(),
+        },
+      })
+    )
+  );
+
+  const reviews = await Promise.all(
+    users.map((user) =>
+      prisma.review.create({
+        data: {
+          rating: faker.number.int({ min: 1, max: 5 }),
+          comment: faker.lorem.sentence(),
+          userId: user.id,
+          bookId: book.id,
+        },
+      })
+    )
+  );
+
   console.log("Created publisher:", publisher);
   console.log("Created author:", author);
+  console.log("Created users:", users);
+  console.log("Created reviews:", reviews);
 }
 
 main()
