@@ -16,6 +16,8 @@ datasource db {
 model Author {
   id    String @id @default(uuid())
   email String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   name  String
   books Book[]
 }
@@ -23,6 +25,50 @@ model Author {
 model Book {
   id       String @id @default(uuid())
   title    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   authorId String
+  publisherId String?
   author   Author @relation(fields: [authorId], references: [id])
+  publisher Publisher? @relation(fields: [publisherId], references: [id])
+  genres Genre[]
+  reviews Review[]
+}
+
+model Publisher {
+  id    String @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name  String
+  books Book[]
+}
+
+model Genre {
+  id    String @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name  String
+  books Book[]
+}
+
+model User {
+  id    String @id @default(uuid())
+  email String @unique
+  name  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reviews Review[]
+}
+
+model Review {
+  id    String @id @default(uuid())
+  rating Int
+  comment String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId  String
+  bookId  String
+  user User @relation(fields: [userId], references: [id])
+  book Book @relation(fields: [bookId], references: [id])
+  @@unique([userId, bookId])
 }
