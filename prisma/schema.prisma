@@ -77,6 +77,8 @@ model User {
 view PopularBooks {
   bookId String
   title String
-  average_rating Float
-  review_count Int
+  authorId String
+  authorName String
+  avgRating Float
+  reviewCount Int
 }
