@@ -53,7 +53,7 @@ async function main() {
 
   console.log("Seeding users...");
   const users = await prisma.$transaction(
-    [...Array(8)].map(() =>
+    [...Array(50)].map(() =>
       prisma.user.create({
         data: {
           name: faker.person.fullName(),
@@ -65,14 +65,14 @@ async function main() {
 
   console.log("Seeding authors with books & reviews...");
   const authors = await prisma.$transaction(
-    [...Array(5)].map((_, authorIndex) => {
+    [...Array(10)].map((_, authorIndex) => {
       const authorEmail = faker.internet.email();
       const authorName = faker.person.fullName();
 
-      const books = [...Array(3)].map(() => {
+      const books = [...Array(5)].map(() => {
         const selectedPublisher = pickRandom(publishers);
         const selectedGenres = sample(allGenres, randomInt(1, 3));
-        const reviewCount = randomInt(1, 4);
+        const reviewCount = randomInt(2, 50);
 
         return {
           title: faker.book.title(),
@@ -84,7 +84,7 @@ async function main() {
           },
           reviews: {
             create: [...Array(reviewCount)].map(() => ({
-              rating: randomInt(1, 5),
+              rating: randomInt(3, 5), // Bias towards higher ratings for better seed data
               comment: faker.lorem.sentences(randomInt(1, 3)),
               user: {
                 connect: { id: pickRandom(users).id },
