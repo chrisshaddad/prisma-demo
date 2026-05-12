@@ -1,14 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { prisma } from "./lib/prisma";
 
-const GENRES = [
-  "Science Fiction",
-  "Fantasy",
-  "Mystery",
-  "Romance",
-  "Nonfiction",
-  "Thriller",
-  "Historical",
+const uniqueGenres = [
+  ...new Set(Array.from({ length: 10 }, () => faker.book.genre())),
 ];
 
 function randomInt(min: number, max: number) {
@@ -35,7 +29,7 @@ async function main() {
 
   console.log("Seeding genres...");
   const genres = await prisma.genre.createMany({
-    data: GENRES.map((name) => ({ name })),
+    data: uniqueGenres.map((name) => ({ name })),
   });
   const allGenres = await prisma.genre.findMany();
 
@@ -65,14 +59,14 @@ async function main() {
 
   console.log("Seeding authors with books & reviews...");
   const authors = await prisma.$transaction(
-    [...Array(10)].map((_, authorIndex) => {
+    [...Array(8)].map((_, authorIndex) => {
       const authorEmail = faker.internet.email();
       const authorName = faker.person.fullName();
 
       const books = [...Array(5)].map(() => {
         const selectedPublisher = pickRandom(publishers);
         const selectedGenres = sample(allGenres, randomInt(1, 3));
-        const reviewCount = randomInt(2, 50);
+        const reviewCount = randomInt(2, 30);
 
         return {
           title: faker.book.title(),

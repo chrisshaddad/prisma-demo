@@ -12,5 +12,5 @@ CREATE OR REPLACE VIEW "PopularBooks" AS
             JOIN "Author"
             ON "Book"."authorId" = "Author"."id"
     GROUP BY "bookId", "title", authorId, authorName
-        HAVING AVG("rating") >= 4.0
+        HAVING AVG("rating") > 4.0
         ORDER BY avgRating DESC, reviewCount DESC;
