@@ -39,6 +39,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/appdb
 
+      - name: Generate Prisma client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/appdb
+          
       - name: Run seed
         run: npx tsx seed.ts
         env:
