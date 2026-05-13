@@ -18,11 +18,58 @@ model Author {
   email String @unique
   name  String
   books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Book {
   id       String @id @default(uuid())
   title    String
   authorId String
+  publisherId String
+  genres Genre[]
+  reviews Review[]
   author   Author @relation(fields: [authorId], references: [id])
+  publisher Publisher @relation(fields: [publisherId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Publisher {
+  id String @id @default(uuid())
+  email String @unique
+  name String
+  books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Genre{
+  id String @id @default(uuid())
+  name String
+  books Book []
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review{
+  id String @id @default(uuid())
+  rating Int 
+  bookId String
+  userId String
+  book Book @relation (fields: [bookId], references: [id])
+  user User @relation (fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User{
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  reviews Review[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
 }
