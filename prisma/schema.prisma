@@ -1,12 +1,10 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["views"]
 }
 
 datasource db {
@@ -14,15 +12,69 @@ datasource db {
 }
 
 model Author {
-  id    String @id @default(uuid())
-  email String @unique
-  name  String
-  books Book[]
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
+}
+
+model Publisher {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
+}
+
+model Genre {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
 }
 
 model Book {
-  id       String @id @default(uuid())
-  title    String
-  authorId String
-  author   Author @relation(fields: [authorId], references: [id])
+  id          String     @id @default(uuid())
+  title       String
+  authorId    String
+  publisherId String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  author      Author     @relation(fields: [authorId], references: [id])
+  publisher   Publisher  @relation(fields: [publisherId], references: [id])
+  genres      Genre[]
+  reviews     Review[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reviews   Review[]
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String
+  bookId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  book      Book     @relation(fields: [bookId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, bookId])
+}
+
+view PopularBook {
+  id            String
+  title         String
+  averageRating Float
+  reviewCount   Int
 }
