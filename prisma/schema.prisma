@@ -7,6 +7,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  previewFeatures = ["views"] 
 }
 
 datasource db {
@@ -18,11 +19,66 @@ model Author {
   email String @unique
   name  String
   books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Book {
-  id       String @id @default(uuid())
-  title    String
-  authorId String
-  author   Author @relation(fields: [authorId], references: [id])
+  id          String @id @default(uuid())
+  title       String
+  authorId    String
+  author      Author @relation(fields: [authorId], references: [id])
+  publisherId String
+  publisher   Publisher @relation(fields: [publisherId], references: [id])
+  genre       GenreOfBooks[]
+  reviews     Review[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Publisher {
+  id    String @id @default(uuid())
+  name  String
+  city  String
+  state String
+  email String @unique
+  phone String
+  books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Genre {
+  id        String @id @default(uuid())
+  name      String @unique
+  book      GenreOfBooks[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GenreOfBooks {
+  bookId    String
+  book      Book @relation(fields: [bookId], references: [id])
+  genreId   String
+  genre     Genre @relation(fields: [genreId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@id([bookId, genreId])
+}
+
+model Review {
+  id        String @id @default(uuid())
+  reviewer  String
+  rating    Int
+  comment   String
+  bookId    String
+  book      Book @relation(fields: [bookId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+view PopularBooks {
+  id        String @unique
+  title     String
+  avgRating Float
 }
