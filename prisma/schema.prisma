@@ -18,11 +18,57 @@ model Author {
   email String @unique
   name  String
   books Book[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Book {
-  id       String @id @default(uuid())
-  title    String
-  authorId String
-  author   Author @relation(fields: [authorId], references: [id])
+  id          String     @id @default(uuid())
+  title       String
+  authorId    String
+  author      Author     @relation(fields: [authorId], references: [id])
+  publisherId String?
+  publisher   Publisher? @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  genres Genre[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reviews Review[]
+}
+model Publisher {
+  id    String @id @default(uuid())
+  name  String
+  books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Genre {
+  id    String @id @default(uuid())
+  name  String
+  books Book[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  reviews   Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Review {
+  id        String   @id @default(uuid())
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
