@@ -3,23 +3,103 @@ import { faker } from "@faker-js/faker";
 import { prisma } from "./lib/prisma";
 
 async function main() {
-  // Create a new author with a book
-  const author = await prisma.author.create({
-    data: {
-      name: faker.person.fullName(),
-      email: faker.internet.email(),
-      books: {
-        create: {
-          title: faker.book.title(),
+  const publishers = await Promise.all(
+    Array.from({ length: 5 }).map(() =>
+      prisma.publisher.create({
+        data: {
+          name: faker.company.name(),
         },
-      },
-    },
-    include: {
-      books: true,
-    },
-  });
+      }),
+    ),
+  );
 
-  console.log("Created author:", author);
+  console.log(`Created ${publishers.length} publishers.`);
+
+  const genres = await Promise.all(
+    Array.from({ length: 5 }).map(() =>
+      prisma.genre.create({
+        data: {
+          name: faker.music.genre(),
+        },
+      }),
+    ),
+  );
+
+  console.log(`Created ${genres.length} genres.`);
+
+  const users = await Promise.all(
+    Array.from({ length: 5 }).map(() =>
+      prisma.user.create({
+        data: {
+          name: faker.person.fullName(),
+          email: faker.internet.email(),
+        },
+      }),
+    ),
+  );
+
+  console.log(`Created ${users.length} users.`);
+
+  const authors = await Promise.all(
+    Array.from({ length: 5 }).map((_, i) =>
+      prisma.author.create({
+        data: {
+          name: faker.person.fullName(),
+          email: faker.internet.email(),
+          books: {
+            create: [
+              {
+                title: faker.book.title(),
+                publisherId: publishers[i % publishers.length].id,
+                genres: {
+                  connect: [
+                    { id: genres[i % genres.length].id },
+                    { id: genres[(i + 1) % genres.length].id },
+                  ],
+                },
+              },
+              {
+                title: faker.book.title(),
+                publisherId: publishers[(i + 1) % publishers.length].id,
+                genres: {
+                  connect: [
+                    { id: genres[(i + 2) % genres.length].id },
+                    { id: genres[(i + 3) % genres.length].id },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+        include: {
+          books: true,
+        },
+      }),
+    ),
+  );
+
+  console.log(`Created ${authors.length} authors with books.`);
+
+  const books = await prisma.book.findMany();
+
+  await Promise.all(
+    books.map((book) =>
+      Promise.all(
+        Array.from({ length: 2 }).map((_, i) =>
+          prisma.review.create({
+            data: {
+              bookId: book.id,
+              userId: users[i % users.length].id,
+              rating: faker.number.int({ min: 1, max: 5 }),
+              comment: faker.lorem.sentence(),
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+
+  console.log(`Created reviews for ${books.length} books.`);
 }
 
 main()
